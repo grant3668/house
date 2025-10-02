@@ -156,6 +156,37 @@ async function handleAPI(path, method, request, env, corsHeaders) {
     }), { headers });
   }
 
+  // POST /api/user/expectations - 保存用户期望数据
+  if (path === '/api/user/expectations' && method === 'POST') {
+    const data = await request.json();
+    const { userId, familyMembers, desiredArea, desiredRooms, downPayment, loanYears, totalBudget } = data;
+
+    const result = await env.DB.prepare(`
+      INSERT INTO user_expectations (user_id, family_members, desired_area, desired_rooms, down_payment, loan_years, total_budget, updated_at)
+      VALUES (?, ?, ?, ?, ?, ?, ?, datetime('now'))
+      ON CONFLICT(user_id) DO UPDATE SET
+        family_members = excluded.family_members,
+        desired_area = excluded.desired_area,
+        desired_rooms = excluded.desired_rooms,
+        down_payment = excluded.down_payment,
+        loan_years = excluded.loan_years,
+        total_budget = excluded.total_budget,
+        updated_at = datetime('now')
+    `).bind(userId, familyMembers || null, desiredArea || null, desiredRooms || null, downPayment || null, loanYears || null, totalBudget || null).run();
+
+    return new Response(JSON.stringify({ success: true, result }), { headers });
+  }
+
+  // GET /api/user/expectations/:userId - 获取用户期望数据
+  if (path.match(/^\/api\/user\/expectations\/[^\/]+$/) && method === 'GET') {
+    const userId = path.split('/')[4];
+    const expectations = await env.DB.prepare(
+      'SELECT * FROM user_expectations WHERE user_id = ? ORDER BY updated_at DESC LIMIT 1'
+    ).bind(userId).first();
+
+    return new Response(JSON.stringify(expectations || {}), { headers });
+  }
+
   // POST /api/user/progress - 更新用户进度
   if (path === '/api/user/progress' && method === 'POST') {
     const data = await request.json();
@@ -260,6 +291,19 @@ async function handleHomePage(env, corsHeaders) {
             align-items: center;
             margin-bottom: 30px;
             gap: 20px;
+            position: sticky;
+            top: 0;
+            background: white;
+            padding: 15px 20px;
+            margin: -15px -20px 30px -20px;
+            border-radius: 10px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            z-index: 10;
+            transition: box-shadow 0.3s;
+        }
+
+        .phase-header-timeline.stuck {
+            box-shadow: 0 4px 16px rgba(0,0,0,0.2);
         }
 
         .phase-badge {
@@ -519,6 +563,63 @@ async function handleHomePage(env, corsHeaders) {
             border-radius: 8px;
             margin: 20px 0;
         }
+        /* 表单样式 */
+        .form-field {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        .form-field label {
+            font-weight: 600;
+            color: #333;
+            font-size: 0.95em;
+        }
+        .form-field input {
+            padding: 10px 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 6px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+        .form-field input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        .form-field .unit {
+            font-size: 0.85em;
+            color: #666;
+            margin-top: -5px;
+        }
+
+        /* 用户期望展示 */
+        .user-expectations-display {
+            background: linear-gradient(135deg, #667eea15 0%, #764ba215 100%);
+            border-left: 4px solid #667eea;
+            padding: 15px;
+            border-radius: 6px;
+            margin-bottom: 15px;
+        }
+        .expectations-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+            margin-top: 10px;
+        }
+        .expectation-item {
+            display: flex;
+            flex-direction: column;
+            gap: 3px;
+        }
+        .expectation-label {
+            font-size: 0.85em;
+            color: #666;
+        }
+        .expectation-value {
+            font-size: 1.1em;
+            font-weight: bold;
+            color: #667eea;
+        }
+
         @media (max-width: 768px) {
             h1 {
                 font-size: 1.8em;
@@ -565,6 +666,47 @@ async function handleHomePage(env, corsHeaders) {
             <button class="tab" onclick="switchTab('summary')">费用汇总</button>
         </div>
 
+        <!-- 用户期望数据输入表单 -->
+        <div id="user-expectations-form" style="background: white; padding: 25px; border-radius: 10px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); margin-bottom: 30px;">
+            <h2 style="color: #667eea; margin-bottom: 20px; font-size: 1.5em;">📝 购房期望设定</h2>
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 20px;">
+                <div class="form-field">
+                    <label>家庭人数</label>
+                    <input type="number" id="family-members" min="1" placeholder="例如: 4" />
+                    <span class="unit">人</span>
+                </div>
+                <div class="form-field">
+                    <label>期望面积</label>
+                    <input type="number" id="desired-area" min="0" step="0.1" placeholder="例如: 120" />
+                    <span class="unit">㎡</span>
+                </div>
+                <div class="form-field">
+                    <label>期望房间数</label>
+                    <input type="number" id="desired-rooms" min="1" placeholder="例如: 4" />
+                    <span class="unit">间</span>
+                </div>
+                <div class="form-field">
+                    <label>头金（首付）</label>
+                    <input type="number" id="down-payment" min="0" step="10000" placeholder="例如: 10000000" />
+                    <span class="unit">円</span>
+                </div>
+                <div class="form-field">
+                    <label>贷款年限</label>
+                    <input type="number" id="loan-years" min="0" max="50" placeholder="例如: 35" />
+                    <span class="unit">年</span>
+                </div>
+                <div class="form-field">
+                    <label>预算总额</label>
+                    <input type="number" id="total-budget" min="0" step="10000" placeholder="例如: 50000000" />
+                    <span class="unit">円</span>
+                </div>
+            </div>
+            <div style="margin-top: 20px; display: flex; gap: 10px; justify-content: flex-end;">
+                <button onclick="saveUserExpectations()" style="background: #667eea; color: white; border: none; padding: 12px 30px; border-radius: 8px; font-size: 16px; cursor: pointer; transition: all 0.3s;">💾 保存设定</button>
+                <button onclick="clearUserExpectations()" style="background: #e0e0e0; color: #333; border: none; padding: 12px 30px; border-radius: 8px; font-size: 16px; cursor: pointer; transition: all 0.3s;">🗑️ 清除</button>
+            </div>
+        </div>
+
         <div id="overview-content" class="content active">
             <div id="phases-container" class="loading">加载中...</div>
         </div>
@@ -576,6 +718,7 @@ async function handleHomePage(env, corsHeaders) {
 
     <script>
         let cachedData = null;
+        let userExpectations = null;
 
         // 切换标签页
         function switchTab(tab) {
@@ -587,6 +730,80 @@ async function handleHomePage(env, corsHeaders) {
 
             if (tab === 'summary' && !document.getElementById('summary-container').querySelector('.summary-grid')) {
                 loadSummary();
+            }
+        }
+
+        // 保存用户期望数据
+        function saveUserExpectations() {
+            const expectations = {
+                familyMembers: document.getElementById('family-members').value,
+                desiredArea: document.getElementById('desired-area').value,
+                desiredRooms: document.getElementById('desired-rooms').value,
+                downPayment: document.getElementById('down-payment').value,
+                loanYears: document.getElementById('loan-years').value,
+                totalBudget: document.getElementById('total-budget').value,
+                userId: 'user-' + Date.now() // 简单的用户ID生成
+            };
+
+            // 保存到localStorage
+            localStorage.setItem('userExpectations', JSON.stringify(expectations));
+            userExpectations = expectations;
+
+            // 可选：发送到服务器
+            fetch('/api/user/expectations', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(expectations)
+            }).then(response => {
+                if (response.ok) {
+                    alert('✅ 购房期望已保存！');
+                    // 重新加载显示
+                    if (cachedData) {
+                        displayOverview(cachedData);
+                    }
+                }
+            }).catch(error => {
+                console.log('保存到服务器失败，但已保存到本地', error);
+                alert('✅ 购房期望已保存到本地！');
+                // 重新加载显示
+                if (cachedData) {
+                    displayOverview(cachedData);
+                }
+            });
+        }
+
+        // 清除用户期望数据
+        function clearUserExpectations() {
+            if (confirm('确定要清除所有期望数据吗？')) {
+                document.getElementById('family-members').value = '';
+                document.getElementById('desired-area').value = '';
+                document.getElementById('desired-rooms').value = '';
+                document.getElementById('down-payment').value = '';
+                document.getElementById('loan-years').value = '';
+                document.getElementById('total-budget').value = '';
+
+                localStorage.removeItem('userExpectations');
+                userExpectations = null;
+
+                alert('✅ 期望数据已清除！');
+                // 重新加载显示
+                if (cachedData) {
+                    displayOverview(cachedData);
+                }
+            }
+        }
+
+        // 加载用户期望数据
+        function loadUserExpectations() {
+            const saved = localStorage.getItem('userExpectations');
+            if (saved) {
+                userExpectations = JSON.parse(saved);
+                document.getElementById('family-members').value = userExpectations.familyMembers || '';
+                document.getElementById('desired-area').value = userExpectations.desiredArea || '';
+                document.getElementById('desired-rooms').value = userExpectations.desiredRooms || '';
+                document.getElementById('down-payment').value = userExpectations.downPayment || '';
+                document.getElementById('loan-years').value = userExpectations.loanYears || '';
+                document.getElementById('total-budget').value = userExpectations.totalBudget || '';
             }
         }
 
@@ -628,6 +845,54 @@ async function handleHomePage(env, corsHeaders) {
                 stepsHTML += '<div class="timeline-line"></div>';
 
                 phase.steps.forEach(step => {
+                    // 用户期望数据显示
+                    let expectationsHTML = '';
+                    if (userExpectations) {
+                        expectationsHTML = \`
+                            <div class="user-expectations-display">
+                                <div style="font-weight: bold; color: #667eea; margin-bottom: 8px;">📊 您的购房期望</div>
+                                <div class="expectations-grid">
+                                    \${userExpectations.familyMembers ? \`
+                                        <div class="expectation-item">
+                                            <div class="expectation-label">家庭人数</div>
+                                            <div class="expectation-value">\${userExpectations.familyMembers} 人</div>
+                                        </div>
+                                    \` : ''}
+                                    \${userExpectations.desiredArea ? \`
+                                        <div class="expectation-item">
+                                            <div class="expectation-label">期望面积</div>
+                                            <div class="expectation-value">\${userExpectations.desiredArea} ㎡</div>
+                                        </div>
+                                    \` : ''}
+                                    \${userExpectations.desiredRooms ? \`
+                                        <div class="expectation-item">
+                                            <div class="expectation-label">期望房间</div>
+                                            <div class="expectation-value">\${userExpectations.desiredRooms} 间</div>
+                                        </div>
+                                    \` : ''}
+                                    \${userExpectations.downPayment ? \`
+                                        <div class="expectation-item">
+                                            <div class="expectation-label">头金（首付）</div>
+                                            <div class="expectation-value">\${formatCurrency(userExpectations.downPayment)}</div>
+                                        </div>
+                                    \` : ''}
+                                    \${userExpectations.loanYears ? \`
+                                        <div class="expectation-item">
+                                            <div class="expectation-label">贷款年限</div>
+                                            <div class="expectation-value">\${userExpectations.loanYears} 年</div>
+                                        </div>
+                                    \` : ''}
+                                    \${userExpectations.totalBudget ? \`
+                                        <div class="expectation-item">
+                                            <div class="expectation-label">预算总额</div>
+                                            <div class="expectation-value">\${formatCurrency(userExpectations.totalBudget)}</div>
+                                        </div>
+                                    \` : ''}
+                                </div>
+                            </div>
+                        \`;
+                    }
+
                     let costsHTML = '';
                     if (step.costs && step.costs.length > 0) {
                         costsHTML = \`
@@ -660,6 +925,7 @@ async function handleHomePage(env, corsHeaders) {
                                     <div class="step-title">\${step.name}</div>
                                     \${step.estimated_duration ? \`<div class="step-duration">⏱ \${step.estimated_duration}</div>\` : ''}
                                 </div>
+                                \${expectationsHTML}
                                 \${step.description ? \`<div class="step-description">\${step.description}</div>\` : ''}
                                 \${costsHTML}
                             </div>
@@ -781,6 +1047,7 @@ async function handleHomePage(env, corsHeaders) {
         }
 
         // 页面加载时获取数据
+        loadUserExpectations();
         loadOverview();
     </script>
 </body>
