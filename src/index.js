@@ -293,12 +293,12 @@ async function handleHomePage(env, corsHeaders) {
 
         .steps-timeline {
             position: relative;
-            padding-left: 80px;
+            padding-left: 50px;
         }
 
         .timeline-line {
             position: absolute;
-            left: 30px;
+            left: 0;
             top: 0;
             bottom: 0;
             width: 6px;
@@ -308,12 +308,12 @@ async function handleHomePage(env, corsHeaders) {
         .step-node {
             position: relative;
             margin-bottom: 40px;
-            padding-left: 40px;
+            padding-left: 30px;
         }
 
         .step-dot {
             position: absolute;
-            left: -26px;
+            left: -27px;
             top: 8px;
             width: 20px;
             height: 20px;
@@ -532,19 +532,20 @@ async function handleHomePage(env, corsHeaders) {
                 font-size: 1.2em;
             }
             .steps-timeline {
-                padding-left: 40px;
+                padding-left: 35px;
             }
             .timeline-line {
-                left: 15px;
+                left: 0;
+                width: 4px;
             }
             .step-dot {
-                left: -14px;
+                left: -20px;
                 width: 16px;
                 height: 16px;
                 border: 3px solid;
             }
             .step-node {
-                padding-left: 25px;
+                padding-left: 20px;
             }
             .cost-items {
                 grid-template-columns: 1fr;
