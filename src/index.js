@@ -243,6 +243,216 @@ async function handleHomePage(env, corsHeaders) {
             font-size: 1.2em;
             opacity: 0.9;
         }
+
+        /* 时间线样式 */
+        .timeline-container {
+            position: relative;
+            padding: 40px 20px;
+        }
+
+        .phase-timeline {
+            position: relative;
+            margin-bottom: 60px;
+        }
+
+        .phase-header-timeline {
+            display: flex;
+            align-items: center;
+            margin-bottom: 30px;
+            gap: 20px;
+        }
+
+        .phase-badge {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5em;
+            font-weight: bold;
+            color: white;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+            flex-shrink: 0;
+        }
+
+        .phase-info {
+            flex: 1;
+        }
+
+        .phase-name {
+            font-size: 1.8em;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        .phase-desc {
+            color: #666;
+            font-size: 1em;
+        }
+
+        .steps-timeline {
+            position: relative;
+            padding-left: 80px;
+        }
+
+        .timeline-line {
+            position: absolute;
+            left: 30px;
+            top: 0;
+            bottom: 0;
+            width: 6px;
+            border-radius: 3px;
+        }
+
+        .step-node {
+            position: relative;
+            margin-bottom: 40px;
+            padding-left: 40px;
+        }
+
+        .step-dot {
+            position: absolute;
+            left: -26px;
+            top: 8px;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: white;
+            border: 4px solid;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+            z-index: 2;
+        }
+
+        .step-content {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+
+        .step-content:hover {
+            transform: translateX(5px);
+            box-shadow: 0 4px 16px rgba(0,0,0,0.15);
+        }
+
+        .step-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .step-title {
+            font-size: 1.2em;
+            font-weight: bold;
+            color: #333;
+        }
+
+        .step-duration {
+            background: #e0e7ff;
+            color: #4c51bf;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 0.9em;
+            white-space: nowrap;
+        }
+
+        .step-description {
+            color: #666;
+            margin-bottom: 15px;
+            line-height: 1.6;
+        }
+
+        .costs-section {
+            margin-top: 15px;
+            padding-top: 15px;
+            border-top: 1px solid #e0e0e0;
+        }
+
+        .costs-title {
+            font-weight: bold;
+            color: #e53e3e;
+            margin-bottom: 10px;
+            font-size: 1em;
+        }
+
+        .cost-items {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 10px;
+        }
+
+        .cost-item {
+            background: #fafafa;
+            padding: 12px;
+            border-radius: 6px;
+            border-left: 3px solid #e53e3e;
+        }
+
+        .cost-name {
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 5px;
+            font-size: 0.95em;
+        }
+
+        .cost-amount {
+            color: #e53e3e;
+            font-weight: bold;
+            font-size: 1.05em;
+            margin: 5px 0;
+        }
+
+        .cost-notes {
+            font-size: 0.85em;
+            color: #666;
+            margin-top: 5px;
+        }
+
+        .optional-tag {
+            display: inline-block;
+            background: #fef5e7;
+            color: #d68910;
+            padding: 2px 8px;
+            border-radius: 10px;
+            font-size: 0.75em;
+            margin-left: 5px;
+        }
+
+        /* 6个阶段的颜色 */
+        .phase-0 .phase-badge { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); }
+        .phase-0 .timeline-line { background: linear-gradient(180deg, #667eea 0%, #764ba2 100%); }
+        .phase-0 .step-dot { border-color: #667eea; }
+        .phase-0 .phase-name { color: #667eea; }
+
+        .phase-1 .phase-badge { background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%); }
+        .phase-1 .timeline-line { background: linear-gradient(180deg, #f093fb 0%, #f5576c 100%); }
+        .phase-1 .step-dot { border-color: #f093fb; }
+        .phase-1 .phase-name { color: #f093fb; }
+
+        .phase-2 .phase-badge { background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%); }
+        .phase-2 .timeline-line { background: linear-gradient(180deg, #4facfe 0%, #00f2fe 100%); }
+        .phase-2 .step-dot { border-color: #4facfe; }
+        .phase-2 .phase-name { color: #4facfe; }
+
+        .phase-3 .phase-badge { background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%); }
+        .phase-3 .timeline-line { background: linear-gradient(180deg, #43e97b 0%, #38f9d7 100%); }
+        .phase-3 .step-dot { border-color: #43e97b; }
+        .phase-3 .phase-name { color: #43e97b; }
+
+        .phase-4 .phase-badge { background: linear-gradient(135deg, #fa709a 0%, #fee140 100%); }
+        .phase-4 .timeline-line { background: linear-gradient(180deg, #fa709a 0%, #fee140 100%); }
+        .phase-4 .step-dot { border-color: #fa709a; }
+        .phase-4 .phase-name { color: #fa709a; }
+
+        .phase-5 .phase-badge { background: linear-gradient(135deg, #30cfd0 0%, #330867 100%); }
+        .phase-5 .timeline-line { background: linear-gradient(180deg, #30cfd0 0%, #330867 100%); }
+        .phase-5 .step-dot { border-color: #30cfd0; }
+        .phase-5 .phase-name { color: #30cfd0; }
         .tabs {
             display: flex;
             gap: 10px;
@@ -272,102 +482,6 @@ async function handleHomePage(env, corsHeaders) {
         }
         .content.active {
             display: block;
-        }
-        .phase-card {
-            background: white;
-            border-radius: 10px;
-            padding: 25px;
-            margin-bottom: 20px;
-            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
-            transition: transform 0.3s;
-        }
-        .phase-card:hover {
-            transform: translateY(-5px);
-            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
-        }
-        .phase-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 20px;
-            padding-bottom: 15px;
-            border-bottom: 2px solid #667eea;
-        }
-        .phase-title {
-            font-size: 1.8em;
-            color: #667eea;
-            font-weight: bold;
-        }
-        .phase-number {
-            background: #667eea;
-            color: white;
-            width: 40px;
-            height: 40px;
-            border-radius: 50%;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-weight: bold;
-            font-size: 1.2em;
-        }
-        .step-item {
-            background: #f8f9fa;
-            padding: 15px;
-            margin: 10px 0;
-            border-radius: 8px;
-            border-left: 4px solid #667eea;
-        }
-        .step-title {
-            font-weight: bold;
-            font-size: 1.1em;
-            color: #333;
-            margin-bottom: 5px;
-        }
-        .step-duration {
-            display: inline-block;
-            background: #e0e7ff;
-            color: #4c51bf;
-            padding: 4px 12px;
-            border-radius: 15px;
-            font-size: 0.85em;
-            margin-left: 10px;
-        }
-        .cost-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
-            gap: 15px;
-            margin-top: 15px;
-        }
-        .cost-item {
-            background: white;
-            padding: 12px;
-            border-radius: 6px;
-            border: 1px solid #e0e0e0;
-        }
-        .cost-name {
-            font-weight: bold;
-            color: #333;
-            margin-bottom: 5px;
-        }
-        .cost-amount {
-            color: #e53e3e;
-            font-size: 1.1em;
-            font-weight: bold;
-            margin: 5px 0;
-        }
-        .cost-notes {
-            font-size: 0.9em;
-            color: #666;
-            margin-top: 5px;
-        }
-        .optional-tag {
-            display: inline-block;
-            background: #fef5e7;
-            color: #d68910;
-            padding: 2px 8px;
-            border-radius: 10px;
-            font-size: 0.75em;
-            margin-left: 5px;
         }
         .summary-grid {
             display: grid;
@@ -409,10 +523,30 @@ async function handleHomePage(env, corsHeaders) {
             h1 {
                 font-size: 1.8em;
             }
-            .phase-title {
+            .phase-name {
                 font-size: 1.3em;
             }
-            .cost-grid {
+            .phase-badge {
+                width: 50px;
+                height: 50px;
+                font-size: 1.2em;
+            }
+            .steps-timeline {
+                padding-left: 40px;
+            }
+            .timeline-line {
+                left: 15px;
+            }
+            .step-dot {
+                left: -14px;
+                width: 16px;
+                height: 16px;
+                border: 3px solid;
+            }
+            .step-node {
+                padding-left: 25px;
+            }
+            .cost-items {
                 grid-template-columns: 1fr;
             }
         }
@@ -478,78 +612,104 @@ async function handleHomePage(env, corsHeaders) {
             }
         }
 
-        // 显示购房流程
+        // 显示购房流程 - 时间线样式
         function displayOverview(phases) {
             const container = document.getElementById('phases-container');
             container.innerHTML = '';
+            container.className = 'timeline-container';
 
             phases.forEach((phase, index) => {
-                const phaseCard = document.createElement('div');
-                phaseCard.className = 'phase-card';
+                const phaseTimeline = document.createElement('div');
+                phaseTimeline.className = \`phase-timeline phase-\${index}\`;
 
-                let stepsHTML = phase.steps.map(step => {
+                // 构建步骤时间线
+                let stepsHTML = '<div class="steps-timeline">';
+                stepsHTML += '<div class="timeline-line"></div>';
+
+                phase.steps.forEach(step => {
                     let costsHTML = '';
                     if (step.costs && step.costs.length > 0) {
-                        costsHTML = '<div class="cost-grid">' +
-                            step.costs.map(cost => \`
-                                <div class="cost-item">
-                                    <div class="cost-name">
-                                        \${cost.name}
-                                        \${cost.is_optional ? '<span class="optional-tag">可选</span>' : ''}
-                                    </div>
-                                    <div class="cost-amount">
-                                        \${formatCurrency(cost.estimated_cost_min)} - \${formatCurrency(cost.estimated_cost_max)}
-                                    </div>
-                                    \${cost.description ? '<div class="cost-notes">\${cost.description}</div>' : ''}
-                                    \${cost.notes ? '<div class="cost-notes">💡 \${cost.notes}</div>' : ''}
+                        costsHTML = \`
+                            <div class="costs-section">
+                                <div class="costs-title">💰 相关费用</div>
+                                <div class="cost-items">
+                                    \${step.costs.map(cost => \`
+                                        <div class="cost-item">
+                                            <div class="cost-name">
+                                                \${cost.name}
+                                                \${cost.is_optional ? '<span class="optional-tag">可选</span>' : ''}
+                                            </div>
+                                            <div class="cost-amount">
+                                                \${formatCurrency(cost.estimated_cost_min)} - \${formatCurrency(cost.estimated_cost_max)}
+                                            </div>
+                                            \${cost.description ? \`<div class="cost-notes">\${cost.description}</div>\` : ''}
+                                            \${cost.notes ? \`<div class="cost-notes">💡 \${cost.notes}</div>\` : ''}
+                                        </div>
+                                    \`).join('')}
                                 </div>
-                            \`).join('') +
-                        '</div>';
+                            </div>
+                        \`;
                     }
 
-                    return \`
-                        <div class="step-item">
-                            <div class="step-title">
-                                \${step.name}
-                                \${step.estimated_duration ? '<span class="step-duration">⏱ \${step.estimated_duration}</span>' : ''}
+                    stepsHTML += \`
+                        <div class="step-node">
+                            <div class="step-dot"></div>
+                            <div class="step-content">
+                                <div class="step-header">
+                                    <div class="step-title">\${step.name}</div>
+                                    \${step.estimated_duration ? \`<div class="step-duration">⏱ \${step.estimated_duration}</div>\` : ''}
+                                </div>
+                                \${step.description ? \`<div class="step-description">\${step.description}</div>\` : ''}
+                                \${costsHTML}
                             </div>
-                            \${step.description ? '<div>\${step.description}</div>' : ''}
-                            \${costsHTML}
                         </div>
                     \`;
-                }).join('');
+                });
 
                 // 添加阶段级别的费用
                 if (phase.phase_costs && phase.phase_costs.length > 0) {
-                    stepsHTML += '<div class="cost-grid">' +
-                        phase.phase_costs.map(cost => \`
-                            <div class="cost-item">
-                                <div class="cost-name">
-                                    \${cost.name}
-                                    \${cost.is_optional ? '<span class="optional-tag">可选</span>' : ''}
+                    let phaseCostsHTML = \`
+                        <div class="step-node">
+                            <div class="step-dot"></div>
+                            <div class="step-content">
+                                <div class="costs-section">
+                                    <div class="costs-title">💰 本阶段其他费用</div>
+                                    <div class="cost-items">
+                                        \${phase.phase_costs.map(cost => \`
+                                            <div class="cost-item">
+                                                <div class="cost-name">
+                                                    \${cost.name}
+                                                    \${cost.is_optional ? '<span class="optional-tag">可选</span>' : ''}
+                                                </div>
+                                                <div class="cost-amount">
+                                                    \${formatCurrency(cost.estimated_cost_min)} - \${formatCurrency(cost.estimated_cost_max)}
+                                                </div>
+                                                \${cost.description ? \`<div class="cost-notes">\${cost.description}</div>\` : ''}
+                                                \${cost.notes ? \`<div class="cost-notes">💡 \${cost.notes}</div>\` : ''}
+                                            </div>
+                                        \`).join('')}
+                                    </div>
                                 </div>
-                                <div class="cost-amount">
-                                    \${formatCurrency(cost.estimated_cost_min)} - \${formatCurrency(cost.estimated_cost_max)}
-                                </div>
-                                \${cost.description ? '<div class="cost-notes">\${cost.description}</div>' : ''}
-                                \${cost.notes ? '<div class="cost-notes">💡 \${cost.notes}</div>' : ''}
                             </div>
-                        \`).join('') +
-                    '</div>';
+                        </div>
+                    \`;
+                    stepsHTML += phaseCostsHTML;
                 }
 
-                phaseCard.innerHTML = \`
-                    <div class="phase-header">
-                        <div class="phase-title">\${phase.name}</div>
-                        <div class="phase-number">\${index + 1}</div>
+                stepsHTML += '</div>';
+
+                phaseTimeline.innerHTML = \`
+                    <div class="phase-header-timeline">
+                        <div class="phase-badge">\${index + 1}</div>
+                        <div class="phase-info">
+                            <div class="phase-name">\${phase.name}</div>
+                            <div class="phase-desc">\${phase.description}</div>
+                        </div>
                     </div>
-                    <div>\${phase.description}</div>
-                    <div style="margin-top: 20px;">
-                        \${stepsHTML}
-                    </div>
+                    \${stepsHTML}
                 \`;
 
-                container.appendChild(phaseCard);
+                container.appendChild(phaseTimeline);
             });
         }
 
