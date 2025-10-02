@@ -8,4 +8,4 @@ compatibility_date = "2024-01-01"
 [[d1_databases]]
 binding = "DB"
 database_name = "house-db"
-database_id = "YOUR_DATABASE_ID_HERE"
+database_id = "c29a052d-52eb-465f-9008-95380ad2abea"
