@@ -1,0 +1,11 @@
+name = "japan-house-tracker"
+main = "src/index.js"
+compatibility_date = "2024-01-01"
+
+# D1 数据库配置
+# 需要先运行: wrangler d1 create house-db
+# 然后将生成的数据库ID填入下面的database_id字段
+[[d1_databases]]
+binding = "DB"
+database_name = "house-db"
+database_id = "YOUR_DATABASE_ID_HERE"

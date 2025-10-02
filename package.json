@@ -1,0 +1,19 @@
+{
+  "name": "japan-house-purchase-tracker",
+  "version": "1.0.0",
+  "description": "日本新建一户建购房流程追踪系统",
+  "main": "src/index.js",
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy",
+    "db:create": "wrangler d1 create house-db",
+    "db:init": "wrangler d1 execute house-db --file=./schema.sql",
+    "db:seed": "wrangler d1 execute house-db --file=./seed.sql"
+  },
+  "keywords": ["cloudflare", "workers", "d1", "japan", "real-estate"],
+  "author": "",
+  "license": "MIT",
+  "devDependencies": {
+    "wrangler": "^3.0.0"
+  }
+}
